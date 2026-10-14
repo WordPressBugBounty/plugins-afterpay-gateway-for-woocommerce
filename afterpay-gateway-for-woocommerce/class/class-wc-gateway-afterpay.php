@@ -383,10 +383,10 @@ if ( ! class_exists( 'WC_Gateway_Afterpay' ) ) {
 
 			?>
 				<square-placement
-					data-mpid="<?php echo $this->get_mpid(); ?>"
-					data-currency="<?php echo get_woocommerce_currency(); ?>"
+					data-mpid="<?php echo esc_attr( $this->get_mpid() ); ?>"
+					data-currency="<?php echo esc_attr( get_woocommerce_currency() ); ?>"
 					data-page-type="checkout"
-					data-amount="<?php echo $price; ?>"
+					data-amount="<?php echo esc_attr( $price ); ?>"
 					data-type="logo"
 					data-logo-type="compact-badge"
 					data-platform="WooCommerce"
@@ -462,13 +462,13 @@ if ( ! class_exists( 'WC_Gateway_Afterpay' ) ) {
 				?>
 				<div class="error notice">
 					<p>
-						<strong><?php _e( "Afterpay API Error #{$error->code}:", 'woo_afterpay' ); ?></strong>
-						<?php _e( "{$error->message}", 'woo_afterpay' ); ?>
+						<strong><?php printf( esc_html__( 'Afterpay API Error #%s:', 'woo_afterpay' ), esc_html( $error->code ) ); ?></strong>
+						<?php echo esc_html( $error->message ); ?>
 						<?php if ( $error->id ?? false ) : ?>
-							<em><?php _e( "(Error ID: {$error->id})", 'woo_afterpay' ); ?></em>
+							<em><?php printf( esc_html__( '(Error ID: %s)', 'woo_afterpay' ), esc_html( $error->id ) ); ?></em>
 						<?php endif; ?>
 						<?php if ( $show_link ) : ?>
-							<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=afterpay' ) ); ?>"><?php _e( 'Please check your Afterpay Merchant settings here.', 'woo_afterpay' ); ?></a>
+							<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=afterpay' ) ); ?>"><?php esc_html_e( 'Please check your Afterpay Merchant settings here.', 'woo_afterpay' ); ?></a>
 						<?php endif; ?>
 					</p>
 				</div>
@@ -487,10 +487,18 @@ if ( ! class_exists( 'WC_Gateway_Afterpay' ) ) {
 				<?php
 				return;
 			}
-			if ( isset( $this->settings['afterpay-plugin-version'] ) && $this->settings['afterpay-plugin-version'] !== Afterpay_Plugin::$version ) {
+			// Only nag about a version bump on screens where reviewing settings is actually actionable
+			// (the Plugins list and the WooCommerce settings pages). Previously this fired on every
+			// single wp-admin screen for the lifetime of the site until someone happened to re-save
+			// the gateway settings, which agencies managing many stores reported as a confusing notice
+			// that never went away, even for releases with nothing to configure.
+			$screen             = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+			$is_relevant_screen = $screen && in_array( $screen->id, array( 'plugins', 'woocommerce_page_wc-settings' ), true );
+
+			if ( $is_relevant_screen && isset( $this->settings['afterpay-plugin-version'] ) && $this->settings['afterpay-plugin-version'] !== Afterpay_Plugin::$version ) {
 				?>
 					<div class='updated notice'>
-					<p>Afterpay Gateway for WooCommerce has updated from <?php echo esc_html( $this->settings['afterpay-plugin-version'] ); ?> to <?php echo esc_html( Afterpay_Plugin::$version ); ?>. Please review and re-save your settings 
+					<p>Afterpay Gateway for WooCommerce has updated from <?php echo esc_html( $this->settings['afterpay-plugin-version'] ); ?> to <?php echo esc_html( Afterpay_Plugin::$version ); ?>. You can review your settings
 																					<?php
 																					if ( $show_link ) {
 																						?>
@@ -499,12 +507,13 @@ if ( ! class_exists( 'WC_Gateway_Afterpay' ) ) {
 																					} else {
 																						_e( 'below', 'woo_afterpay' );}
 																					?>
-																			.</p>
+																			 if needed.</p>
 					</div>
 					<?php
-			} elseif ( ! isset( $this->settings['afterpay-plugin-version'] ) ) {
+					$this->sync_plugin_version_setting();
+			} elseif ( $is_relevant_screen && ! isset( $this->settings['afterpay-plugin-version'] ) ) {
 				?>
-				<div class='updated notice'><p>Afterpay Gateway for WooCommerce has updated to version <?php echo esc_html( Afterpay_Plugin::$version ); ?>. Please review and re-save your settings 
+				<div class='updated notice'><p>Afterpay Gateway for WooCommerce has updated to version <?php echo esc_html( Afterpay_Plugin::$version ); ?>. You can review your settings
 																													<?php
 																													if ( $show_link ) {
 																														?>
@@ -513,8 +522,9 @@ if ( ! class_exists( 'WC_Gateway_Afterpay' ) ) {
 																													} else {
 																														_e( 'below', 'woo_afterpay' );}
 																													?>
-																										.</p></div>
+																										 if needed.</p></div>
 				<?php
+				$this->sync_plugin_version_setting();
 			}
 		}
 
@@ -662,9 +672,16 @@ if ( ! class_exists( 'WC_Gateway_Afterpay' ) ) {
 				return false;
 			}
 
+			if ( class_exists( 'WC_Subscriptions_Product' ) ) {
+				if ( WC_Subscriptions_Product::is_subscription( $product ) ) {
+					// Products which has metadata as Subscription are not supported by Afterpay.
+					return false;
+				}
+			}
+
 			if ( class_exists( 'WC_Pre_Orders_Product' )
-				&& WC_Pre_Orders_Product::product_can_be_pre_ordered( $product )
-				&& WC_Pre_Orders_Product::product_is_charged_upon_release( $product )
+			&& WC_Pre_Orders_Product::product_can_be_pre_ordered( $product )
+			&& WC_Pre_Orders_Product::product_is_charged_upon_release( $product )
 			) {
 				return false;
 			}
@@ -674,7 +691,7 @@ if ( ! class_exists( 'WC_Gateway_Afterpay' ) ) {
 
 				$parent_product = wc_get_product( $product->get_parent_id() );
 				if ( $product instanceof WC_Product_Variation &&
-					$parent_product
+				$parent_product
 				) {
 					// Because categories are not inherited properly.
 					$cat_ids = $parent_product->get_category_ids();
@@ -1210,7 +1227,15 @@ if ( ! class_exists( 'WC_Gateway_Afterpay' ) ) {
 						);
 						$message = "Afterpay order token: {$body->token}";
 					} else {
-						wc_add_notice( __( "Sorry, there was a problem preparing your payment. (Error #{$body->httpStatusCode}: {$body->message})", 'woo_afterpay' ), 'error' );
+						wc_add_notice(
+							sprintf(
+								/* translators: 1: HTTP status code, 2: API error message */
+								esc_html__( 'Sorry, there was a problem preparing your payment. (Error #%1$s: %2$s)', 'woo_afterpay' ),
+								esc_html( $body->httpStatusCode ),
+								esc_html( $body->message )
+							),
+							'error'
+						);
 						$message = "API Error #{$body->httpStatusCode} \"{$body->errorCode}\": {$body->message} (Error ID: {$body->errorId})";
 
 						if ( $body->errorCode === 'unsupported_currency' ) {
@@ -1403,6 +1428,16 @@ if ( ! class_exists( 'WC_Gateway_Afterpay' ) ) {
 		 * @return  void
 		 */
 		public function reset_settings_api_form_fields() {
+				// Require a valid nonce + manage_woocommerce capability.
+				// The JS that calls this endpoint is enqueued on the gateway settings screen;
+				// pass the nonce via wp_localize_script(), e.g.:
+				//   wp_localize_script( 'afterpay-admin', 'afterpay_settings',
+				//       array( 'nonce' => wp_create_nonce( 'afterpay_settings_action' ) ) );
+				// and send it from JS as part of the AJAX payload (`nonce: afterpay_settings.nonce`).
+				if ( ! check_ajax_referer( 'afterpay_settings_action', 'nonce', false ) || ! current_user_can( 'manage_woocommerce' ) ) {
+						wp_send_json_error( array( 'message' => 'Forbidden' ), 403 );
+				}
+
 				$afterpay_default_settings = $this->get_form_fields();
 
 				$settings_to_replace = array(
@@ -1439,6 +1474,23 @@ if ( ! class_exists( 'WC_Gateway_Afterpay' ) ) {
 
 			$this->settings['afterpay-plugin-version'] = Afterpay_Plugin::$version;
 			return update_option( $this->get_option_key(), $this->settings, 'yes' );
+		}
+
+		/**
+		 * Silently records the current plugin version against the stored settings, without requiring an
+		 * admin to submit the settings form.
+		 *
+		 * WooCommerce renders the settings page's "Save changes" button with the `disabled` attribute by
+		 * default (see html-admin-settings.php), and only enables it once the admin actually edits a
+		 * field. Since a plain version bump usually has nothing for the admin to edit, relying on
+		 * process_admin_options() to record the version left the "plugin updated" notice stuck forever for
+		 * anyone who didn't happen to touch a field.
+		 *
+		 * @uses    update_option()   updates option value
+		 */
+		private function sync_plugin_version_setting() {
+			$this->settings['afterpay-plugin-version'] = Afterpay_Plugin::$version;
+			update_option( $this->get_option_key(), $this->settings, 'yes' );
 		}
 
 		/**
@@ -2152,7 +2204,15 @@ if ( ! class_exists( 'WC_Gateway_Afterpay' ) ) {
 						} else {
 							$message = 'The Afterpay Gateway for WooCommerce plugin cannot communicate with the Afterpay API.';
 						}
-						WC_Admin_Settings::add_error( __( "Afterpay API Error #{$body->httpStatusCode}: {$message} (Error ID: {$body->errorId})", 'woo_afterpay' ) );
+						WC_Admin_Settings::add_error(
+							sprintf(
+								/* translators: 1: HTTP status code, 2: human-readable explanation, 3: API error ID */
+								esc_html__( 'Afterpay API Error #%1$s: %2$s (Error ID: %3$s)', 'woo_afterpay' ),
+								esc_html( $body->httpStatusCode ),
+								esc_html( $message ),
+								esc_html( $body->errorId )
+							)
+						);
 					}
 				}
 				return $body;
