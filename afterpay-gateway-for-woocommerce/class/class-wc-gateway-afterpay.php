@@ -1429,11 +1429,7 @@ if ( ! class_exists( 'WC_Gateway_Afterpay' ) ) {
 		 */
 		public function reset_settings_api_form_fields() {
 				// Require a valid nonce + manage_woocommerce capability.
-				// The JS that calls this endpoint is enqueued on the gateway settings screen;
-				// pass the nonce via wp_localize_script(), e.g.:
-				//   wp_localize_script( 'afterpay-admin', 'afterpay_settings',
-				//       array( 'nonce' => wp_create_nonce( 'afterpay_settings_action' ) ) );
-				// and send it from JS as part of the AJAX payload (`nonce: afterpay_settings.nonce`).
+				// The nonce is passed to afterpay_admin_js as afterpay_ajax_object.nonce (see Afterpay_Plugin::init_admin_assets()).
 				if ( ! check_ajax_referer( 'afterpay_settings_action', 'nonce', false ) || ! current_user_can( 'manage_woocommerce' ) ) {
 						wp_send_json_error( array( 'message' => 'Forbidden' ), 403 );
 				}

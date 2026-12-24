@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit572a4bc14795e0d1c8f8fa891bdb427c
+class ComposerStaticInitAfterpayGatewayForWooCommerce
 {
     public static $prefixLengthsPsr4 = array (
         'A' =>
@@ -77,9 +77,9 @@ class ComposerStaticInit572a4bc14795e0d1c8f8fa891bdb427c
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit572a4bc14795e0d1c8f8fa891bdb427c::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit572a4bc14795e0d1c8f8fa891bdb427c::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit572a4bc14795e0d1c8f8fa891bdb427c::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitAfterpayGatewayForWooCommerce::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitAfterpayGatewayForWooCommerce::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitAfterpayGatewayForWooCommerce::$classMap;
 
         }, null, ClassLoader::class);
     }

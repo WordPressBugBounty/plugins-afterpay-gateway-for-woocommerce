@@ -2,24 +2,24 @@
     "packages": [
         {
             "name": "afterpay-global/afterpay-sdk-php",
-            "version": "1.8.0",
-            "version_normalized": "1.8.0.0",
+            "version": "1.8.1",
+            "version_normalized": "1.8.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/afterpay/sdk-php.git",
-                "reference": "de8d969b1c2471dd4cffe0d9d9c236f38bb40b12"
+                "reference": "26ee67d47a5985aa44b6e16da75b49d32d701170"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/afterpay/sdk-php/zipball/de8d969b1c2471dd4cffe0d9d9c236f38bb40b12",
-                "reference": "de8d969b1c2471dd4cffe0d9d9c236f38bb40b12",
+                "url": "https://api.github.com/repos/afterpay/sdk-php/zipball/26ee67d47a5985aa44b6e16da75b49d32d701170",
+                "reference": "26ee67d47a5985aa44b6e16da75b49d32d701170",
                 "shasum": ""
             },
             "require-dev": {
                 "phpunit/phpunit": "^5.0 || ^6.0 || ^7.0 || ^8.0 || ^9.0",
                 "squizlabs/php_codesniffer": "^3.5"
             },
-            "time": "2024-01-19T06:26:19+00:00",
+            "time": "2026-12-16T09:42:18+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -42,7 +42,7 @@
             "description": "Official Afterpay SDK for PHP",
             "support": {
                 "issues": "https://github.com/afterpay/sdk-php/issues",
-                "source": "https://github.com/afterpay/sdk-php/tree/v1.8.0"
+                "source": "https://github.com/afterpay/sdk-php/tree/v1.8.1"
             },
             "install-path": "../afterpay-global/afterpay-sdk-php"
         }

@@ -4,7 +4,7 @@
  * Description: Provide Afterpay as a payment option for WooCommerce orders.
  * Author: Afterpay
  * Author URI: https://www.afterpay.com/
- * Version: 3.9.0
+ * Version: 3.9.1
  * Text Domain: afterpay-gateway-for-woocommerce
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -51,7 +51,7 @@ if ( ! class_exists( 'Afterpay_Plugin' ) ) {
 		 *
 		 * @var string
 		 */
-		public static $version = '3.9.0';
+		public static $version = '3.9.1';
 
 		/**
 		 * Import required classes.
@@ -242,8 +242,15 @@ if ( ! class_exists( 'Afterpay_Plugin' ) ) {
 				$plugin_version = self::$version;
 				$instance       = WC_Gateway_Afterpay::getInstance();
 
-				wp_enqueue_script( 'afterpay_admin_js', plugins_url( 'build/afterpay-admin/index.js', __FILE__ ), array( 'square_marketplace_js' ), $plugin_version, true );
-				wp_localize_script( 'afterpay_admin_js', 'afterpay_ajax_object', array( 'ajax_url' => admin_url( 'admin-ajax.php' ) ) );
+				wp_enqueue_script( 'afterpay_admin_js', plugins_url( 'build/afterpay-admin/index.js', __FILE__ ), array( 'jquery', 'square_marketplace_js' ), $plugin_version, true );
+				wp_localize_script(
+					'afterpay_admin_js',
+					'afterpay_ajax_object',
+					array(
+						'ajax_url' => admin_url( 'admin-ajax.php' ),
+						'nonce'    => wp_create_nonce( 'afterpay_settings_action' ),
+					)
+				);
 				wp_localize_script(
 					'afterpay_admin_js',
 					'afterpay_config',

@@ -2,8 +2,8 @@
 Contributors: afterpayit
 Tags: woocommerce, afterpay
 Requires at least: 6.0.3
-Tested up to: 7.0.4
-Stable tag: 3.9.0
+Tested up to: 7.2
+Stable tag: 3.9.1
 License: GNU Public License
 License URI: https://www.gnu.org/licenses/
 
@@ -38,6 +38,15 @@ This section outlines the steps to install the Afterpay plugin.
 Please refer to the [User Guide](https://developers.afterpay.com/afterpay-online/docs/woocommerce). Most common questions are answered in the [FAQ](https://developers.afterpay.com/afterpay-online/docs/woocommerce-faq). There is also the option to create a support ticket in the official [Afterpay Help Centre](https://help.afterpay.com/hc) if necessary.
 
 == Changelog ==
+= 3.9.1 =
+*Release Date: Wednesday, 23 Dec 2026*
+
+* Tested and verified support for WordPress 7.2 and WooCommerce 11.3.1.
+* Fixed the "Restore Defaults" link on the plugin settings page.
+* Improved compatibility with the iframed block editor in WordPress 7.1 and later.
+* Improved robustness when the Afterpay JavaScript library fails to load.
+* Declared missing jQuery script dependencies, in preparation for jQuery 4.
+
 = 3.9.0 =
 *Release Date: Wednesday, 14 Oct 2026*
 

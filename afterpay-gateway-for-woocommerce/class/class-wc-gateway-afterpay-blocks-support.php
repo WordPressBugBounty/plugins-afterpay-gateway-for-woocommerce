@@ -39,6 +39,10 @@ final class WC_Gateway_Afterpay_Blocks_Support extends AbstractPaymentMethodType
 				? $asset['dependencies']
 				: $dependencies;
 		}
+		// The bundle includes the Express Checkout code, which uses the jQuery global.
+		if ( ! in_array( 'jquery', $dependencies, true ) ) {
+			$dependencies[] = 'jquery';
+		}
 		wp_register_script(
 			'wc-afterpay-blocks-integration',
 			WC_GATEWAY_AFTERPAY_URL . '/build/afterpay-blocks/index.js',

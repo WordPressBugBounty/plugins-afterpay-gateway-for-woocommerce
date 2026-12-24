@@ -19,4 +19,4 @@ if (PHP_VERSION_ID < 50600) {
 
 require_once __DIR__ . '/composer/autoload_real.php';
 
-return ComposerAutoloaderInit572a4bc14795e0d1c8f8fa891bdb427c::getLoader();
+return ComposerAutoloaderInitAfterpayGatewayForWooCommerce::getLoader();
